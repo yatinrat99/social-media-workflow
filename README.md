@@ -71,8 +71,9 @@ Admin → Final Approval
 The root `vercel.json` configures two services:
 
 - `client`: Vite frontend, serving all paths other than `/api/*`. Its service
-  installs from `client/package-lock.json`, runs `npm run build`, and rewrites
-  React Router deep links to `index.html`.
+  installs production and development dependencies from
+  `client/package-lock.json`, then runs the Vite production build. React Router
+  deep links rewrite to `index.html`.
 - `server`: Express backend, publicly routed only at `/api/*`.
 
 There are no inter-service bindings: the browser calls the API through the
