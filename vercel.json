@@ -3,21 +3,11 @@
   "services": {
     "client": {
       "root": "client",
-      "framework": "vite",
-      "installCommand": "npm ci --include=prod --include=dev",
-      "buildCommand": "npm run build",
-      "outputDirectory": "dist",
-      "rewrites": [
-        {
-          "source": "/(.*)",
-          "destination": "/index.html"
-        }
-      ]
+      "framework": "vite"
     },
     "server": {
       "root": "server",
       "framework": "express",
-      "installCommand": "npm ci --omit=dev",
       "entrypoint": "server.js"
     }
   },
