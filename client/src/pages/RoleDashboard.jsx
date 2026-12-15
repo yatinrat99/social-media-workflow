@@ -21,25 +21,39 @@ export default function RoleDashboard() {
     assignedSME: ""
   });
 
-  const loadTasks = async () => {
-    try {
-      const response = await API.get("/tasks");
-      setTasks(response.data);
-    } catch (err) {
-      setError(err.response?.data?.message || "Unable to load tasks");
-    } finally {
-      setLoading(false);
-    }
-  };
+const loadTasks = async () => {
+  try {
+    const response = await API.get("/tasks");
 
-  const loadSMEs = async () => {
-    try {
-      const response = await API.get("/tasks/smes");
-      setSmes(response.data);
-    } catch (err) {
-      setError(err.response?.data?.message || "Unable to load SMEs");
-    }
-  };
+    setTasks(
+      Array.isArray(response.data.tasks)
+        ? response.data.tasks
+        : []
+    );
+
+    setError("");
+  } catch (err) {
+    setError(err.response?.data?.message || "Unable to load tasks");
+    setTasks([]);
+  } finally {
+    setLoading(false);
+  }
+};
+
+const loadSMEs = async () => {
+  try {
+    const response = await API.get("/tasks/smes");
+
+    setSmes(
+      Array.isArray(response.data.smes)
+        ? response.data.smes
+        : []
+    );
+  } catch (err) {
+    setError(err.response?.data?.message || "Unable to load SMEs");
+    setSmes([]);
+  }
+};
 
   useEffect(() => {
     loadTasks();
