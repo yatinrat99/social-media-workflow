@@ -70,14 +70,16 @@ Admin → Final Approval
 
 The root `vercel.json` configures two services:
 
-- `client`: Vite frontend, served for all paths other than the API and uploads.
-- `server`: Express backend, publicly routed at `/api/*` and `/uploads/*`.
+- `client`: Vite frontend, serving all paths other than `/api/*`. Its service
+  rewrite sends React Router deep links to `index.html`.
+- `server`: Express backend, publicly routed only at `/api/*`.
 
 There are no inter-service bindings: the browser calls the API through the
-same-origin `/api` path.
+same-origin `/api` path. The local `/uploads` static route remains for
+development; deployed uploads use Vercel Blob URLs directly.
 
-Before deploying, connect a **public** Vercel Blob store to the Vercel project
-to match the current public `/uploads` file-serving behavior, and set
+Before deploying, connect a **public** Vercel Blob store to preserve the app's
+existing public access to uploaded files, and set
 `MONGO_URI` and `JWT_SECRET` for the server service in Vercel's environment
 settings. The Blob SDK uses Vercel's provided OIDC credentials at runtime;
 do not add `VERCEL_OIDC_TOKEN` or Blob credentials to source control. For local
