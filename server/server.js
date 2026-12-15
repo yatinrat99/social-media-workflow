@@ -7,6 +7,7 @@ const referenceRoutes = require("./routes/referenceRoutes");
 const path = require("path");
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
+const creativeRoutes = require("./routes/creativeRoutes");
 
 const app = express();
 
