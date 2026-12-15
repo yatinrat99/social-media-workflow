@@ -66,11 +66,18 @@
   text-decoration: none;
   border-radius: 8px;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .sidebar nav a.active {
   background: #2563eb;
   color: white;
+}
+
+.sidebar nav a:hover:not(.active),
+.sidebar nav a:focus-visible:not(.active) {
+  background: #1f2937;
+  color: #fff;
 }
 
 .logout-btn {
@@ -185,6 +192,82 @@
   cursor: pointer;
 }
 
+.task-form-card form button:disabled,
+.dashboard-task-actions button:disabled,
+.section-heading button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dashboard-task-actions {
+  display: grid;
+  gap: 7px;
+  min-width: 130px;
+}
+
+.dashboard-task-actions button {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.dashboard-task-actions select {
+  width: 100%;
+  min-width: 130px;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+  font-size: 12px;
+}
+
+.dashboard-action-label {
+  margin-top: 4px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dashboard-task-actions .creative-approve-button {
+  background: #15803d;
+}
+
+.dashboard-task-actions .creative-reject-button {
+  background: #dc2626;
+}
+
+.dashboard-task-actions .action-approve-button {
+  background: #15803d;
+}
+
+.dashboard-task-actions .action-reject-button {
+  background: #dc2626;
+}
+
+.dashboard-task-actions .action-assign-button {
+  background: #475569;
+}
+
+.admin-final-actions .creative-approve-button {
+  background: #15803d;
+}
+
+.admin-final-actions .creative-reject-button {
+  background: #dc2626;
+}
+
+.admin-final-actions small {
+  color: #64748b;
+  font-size: 11px;
+}
+
 .section-heading {
   margin-bottom: 20px;
 }
@@ -257,6 +340,244 @@ td small {
   border-radius: 8px;
 }
 
+.creative-review-section .section-heading p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.creative-review-notice {
+  padding: 12px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.creative-review-list {
+  display: grid;
+  gap: 16px;
+}
+
+.creative-review-card {
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.creative-review-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.creative-review-heading h3 {
+  margin: 0 0 6px;
+}
+
+.creative-review-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.creative-review-feedback {
+  padding: 11px;
+  border-radius: 8px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 13px;
+}
+
+.creative-review-files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.creative-review-file {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.creative-review-file > span {
+  display: block;
+  margin-top: 7px;
+  color: #64748b;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.creative-review-file img,
+.creative-review-file video {
+  width: 100%;
+  height: 140px;
+  display: block;
+  border-radius: 5px;
+  background: #0f172a;
+  object-fit: cover;
+}
+
+.creative-file-pdf {
+  min-height: 60px;
+  display: grid;
+  place-items: center;
+  color: #1d4ed8;
+}
+
+.creative-review-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.creative-review-actions button,
+.creative-review-dialog-actions button {
+  min-height: 38px;
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.creative-approve-button {
+  background: #15803d;
+  color: #fff;
+}
+
+.creative-reject-button {
+  background: #dc2626;
+  color: #fff;
+}
+
+.creative-review-overlay {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #0f172a80;
+}
+
+.creative-review-dialog {
+  width: min(100%, 480px);
+  padding: 24px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 20px 60px #0f172a33;
+}
+
+.admin-creative-dialog {
+  width: min(100%, 900px);
+  max-height: 90vh;
+  overflow: auto;
+}
+
+.admin-creative-dialog-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.admin-creative-dialog-heading p {
+  margin: 0 0 6px;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.admin-creative-dialog-heading h2 {
+  overflow-wrap: anywhere;
+}
+
+.admin-creative-dialog-heading button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: #e2e8f0;
+  color: #334155;
+  cursor: pointer;
+}
+
+.admin-creative-task-details {
+  padding: 14px 16px;
+  border-radius: 9px;
+  background: #f8fafc;
+}
+
+.admin-creative-task-details p {
+  margin: 6px 0;
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.workflow-task-description {
+  margin: 18px 0;
+  color: #475569;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.admin-creative-files {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  margin-top: 16px;
+}
+
+.admin-creative-files img,
+.admin-creative-files video {
+  height: 220px;
+  object-fit: contain;
+}
+
+.creative-review-dialog h2 {
+  margin: 0 0 8px;
+}
+
+.creative-review-dialog > p {
+  margin: 0 0 18px;
+  color: #64748b;
+}
+
+.creative-review-dialog form {
+  display: grid;
+  gap: 10px;
+}
+
+.creative-review-dialog textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  resize: vertical;
+  font: inherit;
+}
+
+.creative-review-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 7px;
+}
+
+.creative-review-dialog-actions button:first-child {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.creative-review-dialog button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 @media (max-width: 800px) {
   .sidebar {
     width: 190px;
@@ -283,6 +604,12 @@ td small {
 
   .sidebar nav {
     display: flex;
+    flex-wrap: wrap;
+  }
+
+  .sidebar nav a {
+    flex: 1 1 130px;
+    text-align: center;
   }
 
   .logout-btn {
@@ -296,5 +623,9 @@ td small {
 
   .topbar h1 {
     font-size: 22px;
+  }
+
+  .creative-review-heading {
+    flex-direction: column;
   }
 }

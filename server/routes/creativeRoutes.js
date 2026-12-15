@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 
 const {
+  validateCreativeSubmission,
   submitCreative,
   getCreatives,
   reviewCreative,
@@ -18,8 +19,16 @@ router.post(
   "/:taskId",
   protect,
   authorize("designer"),
-  upload.array("files", 5),
+  validateCreativeSubmission,
+  upload,
   submitCreative
+);
+
+router.patch(
+  "/:id/review",
+  protect,
+  authorize("sme"),
+  reviewCreative
 );
 
 router.patch(

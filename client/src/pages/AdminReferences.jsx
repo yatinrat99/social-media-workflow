@@ -51,38 +51,27 @@ export default function AdminReferences() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [references, setReferences] = useState([]);
-  const [designers, setDesigners] = useState([]);
-  const [selectedDesigners, setSelectedDesigners] = useState({});
   const [activeFilter, setActiveFilter] = useState("Pending");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [reviewingId, setReviewingId] = useState("");
-  const [assigningTaskId, setAssigningTaskId] = useState("");
   const [rejectingReference, setRejectingReference] = useState(null);
   const [rejectionReason, setRejectionReason] = useState("");
 
   const loadData = useCallback(async () => {
     try {
-      const [referencesResponse, designersResponse] = await Promise.all([
-        API.get("/references"),
-        API.get("/references/designers")
-      ]);
+      const referencesResponse = await API.get("/references");
 
       setReferences(
         Array.isArray(referencesResponse.data.references)
           ? referencesResponse.data.references
           : []
       );
-      setDesigners(
-        Array.isArray(designersResponse.data.designers)
-          ? designersResponse.data.designers
-          : []
-      );
     } catch (requestError) {
       setError(
         requestError.response?.data?.message ||
-          "Unable to load references and designers."
+          "Unable to load references."
       );
     } finally {
       setLoading(false);
@@ -101,6 +90,13 @@ export default function AdminReferences() {
   }, [loadData]);
 
   const updateReferenceReview = async (reference, status, reason = "") => {
+    if (
+      status === "Approved" &&
+      !window.confirm("Approve this reference and allow designer assignment?")
+    ) {
+      return;
+    }
+
     setReviewingId(reference._id);
     setError("");
     setSuccess("");
@@ -143,51 +139,6 @@ export default function AdminReferences() {
     }
   };
 
-  const assignDesigner = async (reference) => {
-    const taskId = reference.task?._id;
-    const designerId =
-      selectedDesigners[taskId] || reference.task?.assignedDesigner?._id;
-
-    if (!taskId || !designerId) {
-      setError("Select a designer before assigning this task.");
-      return;
-    }
-
-    setAssigningTaskId(taskId);
-    setError("");
-    setSuccess("");
-
-    try {
-      const response = await API.patch(`/references/assign/${taskId}`, {
-        designerId
-      });
-      const designer =
-        designers.find((item) => item._id === designerId) ||
-        response.data.task?.assignedDesigner;
-
-      setReferences((currentReferences) =>
-        currentReferences.map((item) =>
-          item.task?._id === taskId
-            ? {
-                ...item,
-                task: {
-                  ...item.task,
-                  assignedDesigner: designer
-                }
-              }
-            : item
-        )
-      );
-      setSuccess(response.data.message || "Designer assigned successfully.");
-    } catch (requestError) {
-      setError(
-        requestError.response?.data?.message || "Unable to assign this designer."
-      );
-    } finally {
-      setAssigningTaskId("");
-    }
-  };
-
   const visibleReferences = references.filter(
     (reference) => reference.status === activeFilter
   );
@@ -223,7 +174,7 @@ export default function AdminReferences() {
           <div>
             <p className="admin-references-eyebrow">ADMIN WORKSPACE</p>
             <h1>Reference Management</h1>
-            <p>Review SME submissions and assign approved work to a designer.</p>
+            <p>Review SME reference submissions and approval decisions.</p>
           </div>
           <button type="button" className="admin-refresh-button" onClick={refreshData} disabled={loading}>
             {loading ? "Refreshing…" : "Refresh"}
@@ -268,10 +219,8 @@ export default function AdminReferences() {
             <div className="admin-reference-list">
               {visibleReferences.map((reference) => {
                 const task = reference.task || {};
-                const taskId = task._id;
                 const assignedDesigner = task.assignedDesigner;
                 const isReviewing = reviewingId === reference._id;
-                const isAssigning = assigningTaskId === taskId;
 
                 return (
                   <article className="admin-reference-card" key={reference._id}>
@@ -356,42 +305,6 @@ export default function AdminReferences() {
                         </>
                       ) : null}
 
-                      {reference.status === "Approved" && (
-                        <div className="admin-designer-assignment">
-                          <label htmlFor={`designer-${taskId}`}>Assign designer</label>
-                          <select
-                            id={`designer-${taskId}`}
-                            value={
-                              selectedDesigners[taskId] ||
-                              assignedDesigner?._id ||
-                              ""
-                            }
-                            onChange={(event) =>
-                              setSelectedDesigners((current) => ({
-                                ...current,
-                                [taskId]: event.target.value
-                              }))
-                            }
-                            disabled={!taskId || isAssigning}
-                          >
-                            <option value="">Select a designer</option>
-                            {designers.map((designer) => (
-                              <option key={designer._id} value={designer._id}>
-                                {designer.name} ({designer.email})
-                              </option>
-                            ))}
-                          </select>
-                          <button
-                            type="button"
-                            className="admin-assign-button"
-                            disabled={!taskId || isAssigning || designers.length === 0}
-                            onClick={() => assignDesigner(reference)}
-                          >
-                            {isAssigning ? "Assigning…" : assignedDesigner ? "Update Assignment" : "Assign Designer"}
-                          </button>
-                          {designers.length === 0 && <small>No designers are available.</small>}
-                        </div>
-                      )}
                     </div>
                   </article>
                 );

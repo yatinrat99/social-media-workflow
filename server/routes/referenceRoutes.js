@@ -37,14 +37,14 @@ router.patch(
 router.get(
   "/designers",
   protect,
-  authorize("admin"),
+  authorize("sme"),
   getDesigners
 );
 
 router.patch(
   "/assign/:taskId",
   protect,
-  authorize("admin"),
+  authorize("sme"),
   assignDesigner
 );
 

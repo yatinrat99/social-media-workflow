@@ -116,7 +116,6 @@
 .admin-refresh-button,
 .admin-approve-button,
 .admin-reject-button,
-.admin-assign-button,
 .admin-cancel-button {
   min-height: 40px;
   padding: 10px 15px;
@@ -126,8 +125,7 @@
   font-weight: 700;
 }
 
-.admin-refresh-button,
-.admin-assign-button {
+.admin-refresh-button {
   background: #2563eb;
   color: #fff;
 }
@@ -424,34 +422,6 @@
   padding-top: 18px;
 }
 
-.admin-designer-assignment {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  width: 100%;
-}
-
-.admin-designer-assignment label {
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.admin-designer-assignment select {
-  min-width: min(320px, 100%);
-  min-height: 40px;
-  padding: 8px 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background: #fff;
-  color: #172033;
-  font: inherit;
-}
-
-.admin-designer-assignment small {
-  color: #64748b;
-}
-
 .admin-reject-overlay {
   position: fixed;
   z-index: 10;
@@ -565,13 +535,4 @@
     padding: 14px;
   }
 
-  .admin-designer-assignment {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .admin-designer-assignment select,
-  .admin-designer-assignment button {
-    width: 100%;
-  }
 }

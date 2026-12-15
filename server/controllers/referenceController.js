@@ -3,8 +3,14 @@ const Reference = require("../models/Reference");
 const Task = require("../models/Task");
 const User = require("../models/User");
 const mongoose = require("mongoose");
+const {
+  removeUploadedFiles,
+  storeUploadedFiles
+} = require("../utils/uploadStorage");
 
 const submitReference = async (req, res) => {
+  let uploadedFiles = [];
+
   try {
     const task = await Task.findOne({
       _id: req.params.taskId,
@@ -26,18 +32,8 @@ const submitReference = async (req, res) => {
       });
     }
 
-    let materials = [];
-
-    if (req.files) {
-      materials = req.files.map(file => ({
-        type: file.mimetype.startsWith("image/")
-          ? "image"
-          : file.mimetype.startsWith("video/")
-          ? "video"
-          : "pdf",
-        url: `/uploads/${file.filename}`
-      }));
-    }
+    const materials = await storeUploadedFiles(req.files || [], "references");
+    uploadedFiles = materials;
 
     if (req.body.links) {
       const links = JSON.parse(req.body.links);
@@ -62,6 +58,7 @@ const submitReference = async (req, res) => {
 
     task.status = "Reference Submitted";
     await task.save();
+    uploadedFiles = [];
 
     res.status(201).json({
       success: true,
@@ -70,6 +67,7 @@ const submitReference = async (req, res) => {
     });
 
   } catch (error) {
+    await removeUploadedFiles(uploadedFiles);
     res.status(400).json({
       success: false,
       message: "Reference submission failed",
@@ -97,7 +95,38 @@ const getReferences = async (req, res) => {
     }
 
     if (req.query.taskId) {
-      filter.task = req.query.taskId;
+      if (!mongoose.isValidObjectId(req.query.taskId)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid task ID"
+        });
+      }
+
+      const task = await Task.findById(req.query.taskId).select(
+        "assignedSME assignedDesigner"
+      );
+
+      if (!task) {
+        return res.status(404).json({
+          success: false,
+          message: "Task not found"
+        });
+      }
+
+      const assignedUserId = req.user.role === "designer"
+        ? task.assignedDesigner
+        : req.user.role === "sme"
+          ? task.assignedSME
+          : null;
+
+      if (assignedUserId && String(assignedUserId) !== req.user.id) {
+        return res.status(403).json({
+          success: false,
+          message: "Not authorized to view references for this task"
+        });
+      }
+
+      filter.task = task._id;
     }
 
     const references = await Reference.find(filter)
@@ -231,8 +260,27 @@ const assignDesigner = async (req, res) => {
       });
     }
 
+    const task = await Task.findOne({
+      _id: req.params.taskId,
+      assignedSME: req.user.id
+    });
+
+    if (!task) {
+      return res.status(404).json({
+        success: false,
+        message: "Assigned task not found"
+      });
+    }
+
+    if (task.status !== "Reference Approved") {
+      return res.status(400).json({
+        success: false,
+        message: "Task reference must be approved before assigning a designer"
+      });
+    }
+
     const reference = await Reference.findOne({
-      task: req.params.taskId,
+      task: task._id,
       status: "Approved"
     }).sort({ createdAt: -1 });
 
@@ -255,22 +303,13 @@ const assignDesigner = async (req, res) => {
       });
     }
 
-    const task = await Task.findById(req.params.taskId);
-
-    if (!task) {
-      return res.status(404).json({
-        success: false,
-        message: "Task not found"
-      });
-    }
-
     task.assignedDesigner = designer._id;
     await task.save();
     await task.populate("assignedDesigner", "name email");
 
     res.json({
       success: true,
-      message: "Designer assigned successfully",
+      message: "Designer assignment saved successfully",
       task
     });
 

@@ -2,6 +2,7 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
+const mongoose = require("mongoose");
 const taskRoutes = require("./routes/taskRoutes");
 const referenceRoutes = require("./routes/referenceRoutes");
 const path = require("path");
@@ -14,7 +15,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.use("/api/tasks", taskRoutes);
 app.get("/", (req, res) => {
   res.json({
     success: true,
@@ -23,8 +23,32 @@ app.get("/", (req, res) => {
 });
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
+let databaseConnection;
+app.use(async (req, res, next) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      if (!databaseConnection) {
+        databaseConnection = connectDB().catch(error => {
+          databaseConnection = null;
+          throw error;
+        });
+      }
+      await databaseConnection;
+    }
+    next();
+  } catch (error) {
+    console.error("MongoDB request connection failed:", error.message);
+    res.status(503).json({
+      success: false,
+      message: "Database connection unavailable"
+    });
+  }
+});
+
+app.use("/api/tasks", taskRoutes);
 app.use("/api/references", referenceRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/creatives", creativeRoutes);
 
 const startServer = async () => {
   try {
@@ -41,4 +65,8 @@ const startServer = async () => {
   }
 };
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;

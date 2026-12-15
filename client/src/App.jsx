@@ -8,6 +8,8 @@ import RoleDashboard from "./pages/RoleDashboard";
 import ReferenceUpload from "./pages/ReferenceUpload";
 import AdminReferences from "./pages/AdminReferences";
 import { getRoleDashboard } from "./utils/auth";
+import DesignerTask from "./pages/DesignerTask";
+import CreativeUpload from "./pages/CreativeUpload";
 
 function AppRoutes() {
   const { user } = useAuth();
@@ -25,14 +27,19 @@ function AppRoutes() {
 
       <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
         <Route path="/admin" element={<RoleDashboard />} />
+        <Route path="/admin/tasks" element={<RoleDashboard />} />
         <Route path="/admin/references" element={<AdminReferences />} />
       </Route>
       <Route element={<ProtectedRoute allowedRoles={["sme"]} />}>
         <Route path="/sme" element={<RoleDashboard />} />
+        <Route path="/sme/tasks" element={<RoleDashboard />} />
         <Route path="/sme/references/:taskId" element={<ReferenceUpload />} />
       </Route>
       <Route element={<ProtectedRoute allowedRoles={["designer"]} />}>
         <Route path="/designer" element={<RoleDashboard />} />
+        <Route path="/designer/tasks" element={<RoleDashboard />} />
+        <Route path="/designer/tasks/:taskId" element={<DesignerTask />} />
+        <Route path="/designer/upload/:taskId" element={<CreativeUpload />} />
       </Route>
 
       <Route
