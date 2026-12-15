@@ -13,7 +13,7 @@ const submitCreative = async (req, res) => {
       return res.status(404).json({ message: "Assigned task not found" });
     }
 
-    if (!["Reference Approved", "SME Rejected"].includes(task.status)) {
+    if (!["Reference Approved", "SME Rejected", "Admin Rejected"].includes(task.status)) {
       return res.status(400).json({ message: "Task is not ready for creative submission" });
     }
 
@@ -120,8 +120,67 @@ const reviewCreative = async (req, res) => {
   }
 };
 
+const adminReviewCreative = async (req, res) => {
+  try {
+    const { status, feedback } = req.body;
+
+    if (!["Approved", "Rejected"].includes(status)) {
+      return res.status(400).json({
+        message: "Invalid review status"
+      });
+    }
+
+    if (status === "Rejected" && !feedback?.trim()) {
+      return res.status(400).json({
+        message: "Rejection feedback is required"
+      });
+    }
+
+    const creative = await Creative.findOne({
+      _id: req.params.id,
+      status: "Approved",
+      adminStatus: "Pending"
+    }).populate("task");
+
+    if (!creative) {
+      return res.status(404).json({
+        message: "SME approved creative not found"
+      });
+    }
+
+    if (creative.task.status !== "Admin Review") {
+      return res.status(400).json({
+        message: "Task is not ready for admin review"
+      });
+    }
+
+    creative.adminStatus = status;
+    creative.adminFeedback = feedback || "";
+    creative.adminReviewedBy = req.user.id;
+    creative.adminReviewedAt = new Date();
+
+    await creative.save();
+
+    creative.task.status = status === "Approved"
+      ? "Completed"
+      : "Admin Rejected";
+
+    await creative.task.save();
+
+    res.json({
+      message: `Creative ${status.toLowerCase()} by admin successfully`,
+      creative
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
+};
+
 module.exports = {
   submitCreative,
   getCreatives,
-  reviewCreative
+  reviewCreative,
+  adminReviewCreative
 };

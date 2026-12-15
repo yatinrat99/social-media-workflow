@@ -43,7 +43,25 @@ const creativeSchema = new mongoose.Schema(
     reviewedAt: {
       type: Date,
       default: null
-    }
+    },
+    adminStatus: {
+  type: String,
+  enum: ["Pending", "Approved", "Rejected"],
+  default: "Pending"
+},
+adminFeedback: {
+  type: String,
+  default: ""
+},
+adminReviewedBy: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "User",
+  default: null
+},
+adminReviewedAt: {
+  type: Date,
+  default: null
+}
   },
   { timestamps: true }
 );

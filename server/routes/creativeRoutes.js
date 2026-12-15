@@ -5,7 +5,8 @@ const router = express.Router();
 const {
   submitCreative,
   getCreatives,
-  reviewCreative
+  reviewCreative,
+  adminReviewCreative
 } = require("../controllers/creativeController");
 
 const { protect, authorize } = require("../middleware/authMiddleware");
@@ -22,10 +23,9 @@ router.post(
 );
 
 router.patch(
-  "/:id/review",
+  "/:id/admin-review",
   protect,
-  authorize("sme"),
-  reviewCreative
+  authorize("admin"),
+  adminReviewCreative
 );
-
 module.exports = router;
