@@ -3,7 +3,8 @@ const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 const taskRoutes = require("./routes/taskRoutes");
-
+const referenceRoutes = require("./routes/referenceRoutes");
+const path = require("path");
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 
@@ -19,7 +20,9 @@ app.get("/", (req, res) => {
     message: "Social Media Workflow API is running"
   });
 });
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
+app.use("/api/references", referenceRoutes);
 app.use("/api/auth", authRoutes);
 
 const startServer = async () => {
