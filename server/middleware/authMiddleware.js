@@ -1,6 +1,8 @@
 
 const jwt = require("jsonwebtoken");
 
+const validRoles = ["admin", "sme", "designer"];
+
 const protect = (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -18,6 +20,17 @@ const protect = (req, res, next) => {
       token,
       process.env.JWT_SECRET
     );
+
+    if (
+      !decoded.id ||
+      typeof decoded.id !== "string" ||
+      !validRoles.includes(decoded.role)
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid authentication token"
+      });
+    }
 
     req.user = decoded;
 

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { getRoleDashboard } from "../utils/auth";
 import "./Login.css";
 
 export default function Login() {
@@ -20,9 +21,9 @@ export default function Login() {
 
     try {
       const user = await login(email, password);
-      navigate(`/${user.role}`);
+      navigate(getRoleDashboard(user.role), { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
+      setError(err.response?.data?.message || err.message || "Login failed");
     } finally {
       setLoading(false);
     }

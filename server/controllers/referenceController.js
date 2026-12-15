@@ -2,6 +2,7 @@
 const Reference = require("../models/Reference");
 const Task = require("../models/Task");
 const User = require("../models/User");
+const mongoose = require("mongoose");
 
 const submitReference = async (req, res) => {
   try {
@@ -80,15 +81,17 @@ const submitReference = async (req, res) => {
 const getReferences = async (req, res) => {
   try {
     const filter = {};
-if (req.user.role === "designer") {
-  const tasks = await Task.find({
-    assignedDesigner: req.user.id
-  }).select("_id");
 
-  filter.task = {
-    $in: tasks.map(task => task._id)
-  };
-}
+    if (req.user.role === "designer") {
+      const tasks = await Task.find({
+        assignedDesigner: req.user.id
+      }).select("_id");
+
+      filter.task = {
+        $in: tasks.map(task => task._id)
+      };
+    }
+
     if (req.user.role === "sme") {
       filter.submittedBy = req.user.id;
     }
@@ -98,7 +101,14 @@ if (req.user.role === "designer") {
     }
 
     const references = await Reference.find(filter)
-      .populate("task", "title status assignedSME")
+      .populate({
+        path: "task",
+        select: "title description status assignedSME assignedDesigner",
+        populate: [
+          { path: "assignedSME", select: "name email" },
+          { path: "assignedDesigner", select: "name email" }
+        ]
+      })
       .populate("submittedBy", "name email")
       .sort({ createdAt: -1 });
 
@@ -117,7 +127,7 @@ if (req.user.role === "designer") {
 
 const reviewReference = async (req, res) => {
   try {
-    const { status, rejectionReason } = req.body;
+    const { status, rejectionReason } = req.body || {};
 
     if (!["Approved", "Rejected"].includes(status)) {
       return res.status(400).json({
@@ -126,10 +136,20 @@ const reviewReference = async (req, res) => {
       });
     }
 
-    if (status === "Rejected" && !rejectionReason?.trim()) {
+    if (
+      status === "Rejected" &&
+      (typeof rejectionReason !== "string" || !rejectionReason.trim())
+    ) {
       return res.status(400).json({
         success: false,
         message: "Rejection reason is required"
+      });
+    }
+
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid reference ID"
       });
     }
 
@@ -142,15 +162,21 @@ const reviewReference = async (req, res) => {
       });
     }
 
+    const task = await Task.findById(reference.task);
+
+    if (!task) {
+      return res.status(404).json({
+        success: false,
+        message: "Reference task not found"
+      });
+    }
+
     reference.status = status;
-    reference.rejectionReason =
-      status === "Rejected" ? rejectionReason.trim() : "";
+    reference.rejectionReason = status === "Rejected" ? rejectionReason.trim() : "";
     reference.reviewedBy = req.user.id;
     reference.reviewedAt = new Date();
 
     await reference.save();
-
-    const task = await Task.findById(reference.task);
 
     task.status = status === "Approved"
       ? "Reference Approved"
@@ -193,7 +219,17 @@ const getDesigners = async (req, res) => {
 
 const assignDesigner = async (req, res) => {
   try {
-    const { designerId } = req.body;
+    const { designerId } = req.body || {};
+
+    if (
+      !mongoose.isValidObjectId(req.params.taskId) ||
+      !mongoose.isValidObjectId(designerId)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid task and designer IDs are required"
+      });
+    }
 
     const reference = await Reference.findOne({
       task: req.params.taskId,
@@ -221,8 +257,16 @@ const assignDesigner = async (req, res) => {
 
     const task = await Task.findById(req.params.taskId);
 
+    if (!task) {
+      return res.status(404).json({
+        success: false,
+        message: "Task not found"
+      });
+    }
+
     task.assignedDesigner = designer._id;
     await task.save();
+    await task.populate("assignedDesigner", "name email");
 
     res.json({
       success: true,

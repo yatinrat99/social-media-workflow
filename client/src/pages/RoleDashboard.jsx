@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import API from "../api/axios";
 import "./RoleDashboard.css";
-
+import { Link, useNavigate } from "react-router-dom";
 export default function RoleDashboard() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   const [tasks, setTasks] = useState([]);
   const [smes, setSmes] = useState([]);
@@ -21,39 +22,39 @@ export default function RoleDashboard() {
     assignedSME: ""
   });
 
-const loadTasks = async () => {
-  try {
-    const response = await API.get("/tasks");
+  const loadTasks = async () => {
+    try {
+      const response = await API.get("/tasks");
 
-    setTasks(
-      Array.isArray(response.data.tasks)
-        ? response.data.tasks
-        : []
-    );
+      setTasks(
+        Array.isArray(response.data.tasks)
+          ? response.data.tasks
+          : []
+      );
 
-    setError("");
-  } catch (err) {
-    setError(err.response?.data?.message || "Unable to load tasks");
-    setTasks([]);
-  } finally {
-    setLoading(false);
-  }
-};
+      setError("");
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to load tasks");
+      setTasks([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-const loadSMEs = async () => {
-  try {
-    const response = await API.get("/tasks/smes");
+  const loadSMEs = async () => {
+    try {
+      const response = await API.get("/tasks/smes");
 
-    setSmes(
-      Array.isArray(response.data.smes)
-        ? response.data.smes
-        : []
-    );
-  } catch (err) {
-    setError(err.response?.data?.message || "Unable to load SMEs");
-    setSmes([]);
-  }
-};
+      setSmes(
+        Array.isArray(response.data.smes)
+          ? response.data.smes
+          : []
+      );
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to load SMEs");
+      setSmes([]);
+    }
+  };
 
   useEffect(() => {
     loadTasks();
@@ -61,7 +62,7 @@ const loadSMEs = async () => {
     if (user?.role === "admin") {
       loadSMEs();
     }
-  }, []);
+  }, [user?.role]);
 
   const handleChange = (e) => {
     setForm({
@@ -123,6 +124,9 @@ const loadSMEs = async () => {
         <nav>
           <a className="active">Dashboard</a>
           <a href="#tasks">Tasks</a>
+          {user?.role === "admin" && (
+            <Link to="/admin/references">Reference Management</Link>
+          )}
         </nav>
 
         <button className="logout-btn" onClick={logout}>
@@ -256,6 +260,7 @@ const loadSMEs = async () => {
               <table>
                 <thead>
                   <tr>
+                    <th>Action</th>
                     <th>Task</th>
                     <th>Platform</th>
                     <th>Deadline</th>
@@ -268,6 +273,16 @@ const loadSMEs = async () => {
                 <tbody>
                   {tasks.map((task) => (
                     <tr key={task._id}>
+                      <td>
+                        {user?.role === "sme" &&
+                          ["Pending", "Reference Rejected"].includes(task.status) && (
+                            <button
+                              onClick={() => navigate(`/sme/references/${task._id}`)}
+                            >
+                              Upload Reference
+                            </button>
+                          )}
+                      </td>
                       <td>
                         <strong>{task.title}</strong>
                         <small>{task.description}</small>

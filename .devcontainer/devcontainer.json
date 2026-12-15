@@ -1,0 +1,16 @@
+{
+  "name": "Social Media Creative Workflow",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
+  "forwardPorts": [5173, 5000],
+  "portsAttributes": {
+    "5173": {
+      "label": "CreativeFlow frontend",
+      "onAutoForward": "openBrowser"
+    },
+    "5000": {
+      "label": "CreativeFlow API",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "npm --prefix client ci && npm --prefix server ci"
+}

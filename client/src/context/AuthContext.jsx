@@ -1,14 +1,23 @@
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import API from "../api/axios";
+import {
+  clearStoredAuth,
+  isValidLoginResponse,
+  readStoredUser
+} from "../utils/auth";
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem("user");
-    return savedUser ? JSON.parse(savedUser) : null;
-  });
+  const [user, setUser] = useState(readStoredUser);
+
+  useEffect(() => {
+    const handleExpiredSession = () => setUser(null);
+
+    window.addEventListener("auth:expired", handleExpiredSession);
+    return () => window.removeEventListener("auth:expired", handleExpiredSession);
+  }, []);
 
   const login = async (email, password) => {
     const response = await API.post("/auth/login", {
@@ -18,8 +27,20 @@ export const AuthProvider = ({ children }) => {
 
     const { token, user } = response.data;
 
-    localStorage.setItem("token", token);
-    localStorage.setItem("user", JSON.stringify(user));
+    if (!isValidLoginResponse(token, user)) {
+      clearStoredAuth();
+      setUser(null);
+      throw new Error("The server returned an invalid login session.");
+    }
+
+    try {
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+    } catch {
+      clearStoredAuth();
+      setUser(null);
+      throw new Error("Unable to save your login session in this browser.");
+    }
 
     setUser(user);
 
@@ -27,8 +48,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    clearStoredAuth();
     setUser(null);
   };
 

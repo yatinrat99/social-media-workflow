@@ -1,0 +1,103 @@
+
+.reference-page {
+  min-height: 100vh;
+  padding: 40px 20px;
+  background: #f4f6fb;
+}
+
+.reference-card {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 30px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+.reference-card h1 {
+  margin: 24px 0;
+  color: #172033;
+}
+
+.back-btn {
+  border: 0;
+  background: transparent;
+  color: #2563eb;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.reference-task {
+  padding: 18px;
+  margin-bottom: 24px;
+  border-radius: 10px;
+  background: #f1f5ff;
+}
+
+.reference-task h3 {
+  margin: 0 0 8px;
+}
+
+.reference-task p {
+  color: #64748b;
+}
+
+.reference-task span {
+  color: #2563eb;
+  font-size: 13px;
+}
+
+.reference-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reference-card label {
+  font-weight: 600;
+}
+
+.reference-card input[type="file"] {
+  padding: 14px;
+  border: 1px dashed #94a3b8;
+  border-radius: 8px;
+}
+
+.file-hint {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.selected-files {
+  padding: 14px 35px;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.reference-card form button[type="submit"] {
+  padding: 13px;
+  border: 0;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reference-card form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.reference-error {
+  color: #dc2626;
+}
+
+.reference-success {
+  color: #16a34a;
+}
+
+.reference-message {
+  padding: 30px;
+}

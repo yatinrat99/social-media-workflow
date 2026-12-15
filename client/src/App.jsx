@@ -5,6 +5,9 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import RoleDashboard from "./pages/RoleDashboard";
+import ReferenceUpload from "./pages/ReferenceUpload";
+import AdminReferences from "./pages/AdminReferences";
+import { getRoleDashboard } from "./utils/auth";
 
 function AppRoutes() {
   const { user } = useAuth();
@@ -13,7 +16,7 @@ function AppRoutes() {
     <Routes>
       <Route
         path="/login"
-        element={user ? <Navigate to="/dashboard" /> : <Login />}
+        element={user ? <Navigate to={getRoleDashboard(user.role)} replace /> : <Login />}
       />
 
       <Route element={<ProtectedRoute allowedRoles={["admin", "sme", "designer"]} />}>
@@ -22,17 +25,20 @@ function AppRoutes() {
 
       <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
         <Route path="/admin" element={<RoleDashboard />} />
+        <Route path="/admin/references" element={<AdminReferences />} />
       </Route>
-
       <Route element={<ProtectedRoute allowedRoles={["sme"]} />}>
         <Route path="/sme" element={<RoleDashboard />} />
+        <Route path="/sme/references/:taskId" element={<ReferenceUpload />} />
       </Route>
-
       <Route element={<ProtectedRoute allowedRoles={["designer"]} />}>
         <Route path="/designer" element={<RoleDashboard />} />
       </Route>
 
-      <Route path="*" element={<Navigate to={user ? "/dashboard" : "/login"} />} />
+      <Route
+        path="*"
+        element={<Navigate to={user ? getRoleDashboard(user.role) : "/login"} replace />}
+      />
     </Routes>
   );
 }

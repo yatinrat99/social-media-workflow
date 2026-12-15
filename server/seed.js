@@ -32,25 +32,24 @@ const seedUsers = async () => {
     await connectDB();
 
     for (const user of users) {
-      const existingUser = await User.findOne({
-        email: user.email
-      });
+      const email = user.email.trim().toLowerCase();
+      const hashedPassword = await bcrypt.hash(user.password, 10);
+      const result = await User.updateOne(
+        { email },
+        {
+          $set: {
+            name: user.name,
+            email,
+            password: hashedPassword,
+            role: user.role
+          }
+        },
+        { upsert: true, runValidators: true }
+      );
 
-      if (!existingUser) {
-        const hashedPassword = await bcrypt.hash(
-          user.password,
-          10
-        );
-
-        await User.create({
-          ...user,
-          password: hashedPassword
-        });
-
-        console.log(`${user.role} created successfully`);
-      } else {
-        console.log(`${user.role} already exists`);
-      }
+      console.log(
+        `${user.role} ${result.upsertedCount ? "created" : "updated"} successfully`
+      );
     }
 
     console.log("Seed completed successfully");
